@@ -23,31 +23,23 @@ export default function ToolSelector({ className }: { className?: string }) {
     ];
 
     return (
-        toolList.length <= 1 || (
-            <div
-                role="tablist"
-                className={clsx(
-                    className,
-                    "tabs tabs-box tabs-sm w-fit grow-0 border border-base-300 bg-base-100/85 backdrop-blur-sm",
-                )}
-            >
-                {toolList.map((v) => (
-                    <Link
-                        key={v}
-                        role="tab"
-                        aria-selected={v === currentTool}
-                        className={clsx(
-                            "tab select-none font-semibold",
-                            v === currentTool && "tab-active",
-                        )}
-                        to={location.pathname.replace(currentTool, `${v}`)}
-                        preload="intent"
-                        viewTransition
-                    >
-                        {t(`games.${currentGame}.tools.${v}.title`)}
-                    </Link>
-                ))}
-            </div>
-        )
+        <div role="tablist" className={clsx(className, "tabs tabs-border")}>
+            {toolList.map((v) => (
+                <Link
+                    key={v}
+                    role="tab"
+                    aria-selected={v === currentTool}
+                    className={clsx(
+                        "tab select-none font-semibold",
+                        v === currentTool && "tab-active",
+                    )}
+                    to={location.pathname.replace(currentTool, `${v}`)}
+                    preload="intent"
+                    viewTransition
+                >
+                    {t(`games.${currentGame}.tools.${v}.title`)}
+                </Link>
+            ))}
+        </div>
     );
 }

@@ -16,7 +16,7 @@ export default function GameVersionSelector<T extends string>({
     const { t } = useTranslation();
 
     return (
-        <fieldset className="fieldset">
+        <fieldset className="fieldset text-sm">
             <legend className="fieldset-legend">
                 {t("games.chunithm.tools.rating.input.version.title")}
             </legend>

@@ -89,10 +89,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                         className="pointer-events-none fixed inset-0 -z-10 h-full w-full scale-102 select-none object-cover blur-sm"
                     />
                 )}
-                <div className="flex min-h-screen w-full flex-col justify-around gap-2">
-                    <Header />
-                    <div className="wrap-anywhere flex w-full grow flex-col gap-4 antialiased">
-                        {children}
+                <div className="flex min-h-screen w-full flex-col">
+                    <div className="flex w-full grow flex-col justify-center gap-2 pb-4">
+                        <Header />
+                        <div className="wrap-anywhere flex w-full flex-col gap-4 antialiased">
+                            {children}
+                        </div>
                     </div>
                     <Footer />
                 </div>

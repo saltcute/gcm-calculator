@@ -22,7 +22,7 @@ export default function NumberField({
         id = idProp;
     }
     return (
-        <BaseNumberField.Root {...other} className="fieldset">
+        <BaseNumberField.Root {...other} className="fieldset text-sm">
             <label htmlFor={id} className="fieldset-legend">
                 {label}
             </label>
