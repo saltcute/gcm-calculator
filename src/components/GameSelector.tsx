@@ -13,10 +13,10 @@ export default function GameSelector({
     const location = useLocation();
 
     return (
-        <div className={clsx(className, "flex w-fit justify-center")}>
+        <div className={clsx(className, "flex min-w-0 justify-center")}>
             <div
                 role="tablist"
-                className="tabs tabs-box flex-nowrap overflow-x-auto border border-base-300 bg-base-100/85 backdrop-blur-sm"
+                className="tabs tabs-box max-w-full flex-nowrap overflow-x-auto border border-base-300 bg-base-100/85 backdrop-blur-sm"
             >
                 {GameSelector.GAME_LIST.map((v) => (
                     <Link

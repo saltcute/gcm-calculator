@@ -7,7 +7,7 @@ export default function Header() {
     const location = useLocation();
 
     return (
-        <header className="flex w-full flex-none grow-0 items-center justify-evenly gap-4 pt-5 pb-4">
+        <header className="relative z-20 flex w-full flex-none grow-0 items-center justify-evenly gap-2 px-2 pt-5 pb-4 sm:gap-4">
             <p className="flex-none md:flex-1" />
             <GameSelector
                 current={GameSelector.filterValidGame(
@@ -15,7 +15,7 @@ export default function Header() {
                 )}
                 className="flex-4"
             />
-            <div className="flex flex-1">
+            <div className="flex flex-none md:flex-1">
                 <div className="flex gap-1 rounded-box border border-base-300 bg-base-100/85 p-1 backdrop-blur-sm">
                     <LanguageSwitcher />
                     <ThemeSwitcher />

@@ -3,11 +3,11 @@ import ToolSelector from "./ToolSelector";
 
 export function GameWrapper() {
     return (
-        <>
-            <ToolSelector className="mx-auto" />
-            <div className="mx-auto w-full max-w-7xl grow flex-col place-items-center justify-start rounded-box border border-base-300 bg-base-100/85 p-2 pt-10 pb-10 backdrop-blur-sm sm:p-5 md:p-10 lg:flex lg:justify-center">
+        <div className="flex grow flex-col items-center justify-center gap-4 px-2 sm:px-4">
+            <ToolSelector />
+            <div className="flex w-full max-w-6xl flex-col rounded-box border border-base-300 bg-base-100/85 p-4 backdrop-blur-sm sm:p-6 lg:p-8">
                 <Outlet />
             </div>
-        </>
+        </div>
     );
 }

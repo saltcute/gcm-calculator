@@ -46,7 +46,7 @@ function RouteComponent() {
     );
 
     return (
-        <div className="flex grow flex-col items-center justify-center gap-8 lg:min-w-1/1 lg:flex-row lg:justify-start">
+        <div className="flex grow flex-col items-center justify-center gap-8 lg:flex-row">
             <div className="flex flex-none flex-col items-center justify-center gap-4 lg:flex-row">
                 <div className="flex flex-col gap-4">
                     <NumberField
@@ -94,8 +94,8 @@ function RouteComponent() {
                     </div>
                 </div>
             </div>
-            <div className="flex min-w-1/1 grow flex-col justify-center lg:relative lg:min-w-0 lg:self-stretch">
-                <div className="flex max-h-[60dvh] w-full flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 text-center lg:absolute lg:inset-x-0 lg:top-1/2 lg:max-h-full lg:-translate-y-1/2 lg:text-2xl">
+            <div className="flex w-full min-w-0 grow flex-col justify-center lg:w-auto">
+                <div className="flex max-h-[60dvh] w-full flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 text-center">
                     {possibleAchievementRates.length <= 0 ? (
                         <div className="m-8">
                             {t(
@@ -103,7 +103,7 @@ function RouteComponent() {
                             )}
                         </div>
                     ) : (
-                        <div className="min-h-0 overflow-y-auto">
+                        <div className="min-h-0 overflow-auto">
                             <table className="table-pin-rows wrap-normal table">
                                 <thead>
                                     <tr>
