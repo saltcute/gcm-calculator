@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { GameVersions } from "#/components/maimaidx/rating/MaimaiDXGameVersionSelector";
 import MaimaiDXGameVersionSelector from "#/components/maimaidx/rating/MaimaiDXGameVersionSelector";
 import NumberField from "#/components/NumberField";
+import ToolLayout from "#/components/ToolLayout";
 import useLoadStorage from "#/hooks/useLoadStorage";
 import useStorage from "#/hooks/useStorage";
 import { calculateAchievementConstantsForRating } from "#/lib/calculator/maimaidx";
@@ -46,9 +47,9 @@ function RouteComponent() {
     );
 
     return (
-        <div className="flex grow flex-col items-center justify-center gap-8 lg:flex-row">
-            <div className="flex flex-none flex-col items-center justify-center gap-4 lg:flex-row">
-                <div className="flex flex-col gap-4">
+        <ToolLayout
+            inputs={
+                <>
                     <NumberField
                         label={t(
                             "games.maimaidx.tools.achievement.input.rating.title",
@@ -63,8 +64,6 @@ function RouteComponent() {
                             maximumFractionDigits: 0,
                         }}
                     ></NumberField>
-                </div>
-                <div className="flex flex-col">
                     <MaimaiDXGameVersionSelector
                         value={version}
                         onChange={(v) => setVersion(v)}
@@ -92,67 +91,53 @@ function RouteComponent() {
                             )}
                         </label>
                     </div>
+                </>
+            }
+        >
+            {possibleAchievementRates.length <= 0 ? (
+                <div className="text-center">
+                    {t("games.maimaidx.tools.achievement.output.impossible")}
                 </div>
-            </div>
-            <div className="flex w-full min-w-0 grow flex-col justify-center lg:w-auto">
-                <div className="flex max-h-[60dvh] w-full flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 text-center">
-                    {possibleAchievementRates.length <= 0 ? (
-                        <div className="m-8">
-                            {t(
-                                "games.maimaidx.tools.achievement.output.impossible",
-                            )}
-                        </div>
-                    ) : (
-                        <div className="min-h-0 overflow-auto">
-                            <table className="table-pin-rows wrap-normal table">
-                                <thead>
-                                    <tr>
-                                        <th className="whitespace-nowrap">
-                                            {t(
-                                                `games.maimaidx.tools.achievement.output.table.headers.constants`,
-                                            )}
-                                        </th>
-                                        <th className="whitespace-pre-wrap">
-                                            {t(
-                                                `games.maimaidx.tools.achievement.output.table.headers.minAchievement`,
-                                            )}
-                                        </th>
-                                        <th className="whitespace-pre-wrap">
-                                            {t(
-                                                `games.maimaidx.tools.achievement.output.table.headers.maxAchievement`,
-                                            )}
-                                        </th>
+            ) : (
+                <div className="max-h-96 overflow-auto md:max-h-128">
+                    <table className="table-pin-rows table-sm wrap-normal table tabular-nums">
+                        <thead>
+                            <tr className="bg-base-200">
+                                <th className="whitespace-nowrap">
+                                    {t(
+                                        `games.maimaidx.tools.achievement.output.table.headers.constants`,
+                                    )}
+                                </th>
+                                <th className="whitespace-pre-wrap text-right">
+                                    {t(
+                                        `games.maimaidx.tools.achievement.output.table.headers.minAchievement`,
+                                    )}
+                                </th>
+                                <th className="whitespace-pre-wrap text-right">
+                                    {t(
+                                        `games.maimaidx.tools.achievement.output.table.headers.maxAchievement`,
+                                    )}
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {possibleAchievementRates
+                                .sort((a, b) => b.constant - a.constant)
+                                .map((v) => (
+                                    <tr key={v.constant}>
+                                        <td>{v.constant}</td>
+                                        <td className="text-right">
+                                            {truncate(v.minAchievement, 4)}%
+                                        </td>
+                                        <td className="text-right">
+                                            {truncate(v.maxAchievement, 4)}%
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody>
-                                    {possibleAchievementRates
-                                        .sort((a, b) => b.constant - a.constant)
-                                        .map((v) => (
-                                            <tr
-                                                key={v.constant}
-                                                className="hover:bg-base-200"
-                                            >
-                                                <td>{v.constant}</td>
-                                                <td>
-                                                    {truncate(
-                                                        v.minAchievement,
-                                                        4,
-                                                    )}
-                                                </td>
-                                                <td>
-                                                    {truncate(
-                                                        v.maxAchievement,
-                                                        4,
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
+                                ))}
+                        </tbody>
+                    </table>
                 </div>
-            </div>
-        </div>
+            )}
+        </ToolLayout>
     );
 }

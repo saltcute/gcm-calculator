@@ -5,9 +5,15 @@ import { CHUNITHMRating } from "rg-stats";
 import type { GameVersions } from "#/components/chunithm/rating/ChunithmGameVersionSelector";
 import ChunithmGameVersionSelector from "#/components/chunithm/rating/ChunithmGameVersionSelector";
 import NumberField from "#/components/NumberField";
+import RatingHeadline from "#/components/RatingHeadline";
+import StepTable from "#/components/StepTable";
+import ToolLayout from "#/components/ToolLayout";
 import useLoadStorage from "#/hooks/useLoadStorage";
 import useStorage from "#/hooks/useStorage";
-import { calculateParadiseLostRating } from "#/lib/calculator/chunithm";
+import {
+    calculateParadiseLostRating,
+    RANK_THRESHOLDS,
+} from "#/lib/calculator/chunithm";
 import { truncate } from "#/lib/util";
 
 export const Route = createFileRoute("/chunithm/rating/")({
@@ -41,10 +47,24 @@ function RouteComponent() {
         "/chunithm/rating",
     );
 
+    const calculate =
+        version === "origin"
+            ? calculateParadiseLostRating
+            : CHUNITHMRating.calculate;
+
+    const steps = RANK_THRESHOLDS.filter(
+        ([rank]) => version !== "origin" || rank !== "SSS+",
+    ).map(([rank, threshold]) => ({
+        rank,
+        threshold,
+        value: threshold.toLocaleString("en-US"),
+        rating: truncate(calculate(threshold, constants), 2),
+    }));
+
     return (
-        <div className="flex grow flex-col items-center justify-center gap-8 lg:flex-row">
-            <div className="flex grow flex-col items-center gap-4 xl:flex-row">
-                <div className="flex flex-col gap-4">
+        <ToolLayout
+            inputs={
+                <>
                     <NumberField
                         label={t(
                             "games.chunithm.tools.rating.input.constants.title",
@@ -76,25 +96,21 @@ function RouteComponent() {
                             maximumFractionDigits: 0,
                         }}
                     ></NumberField>
-                </div>
-                <div className="flex flex-col">
                     <ChunithmGameVersionSelector
                         value={version}
                         onChange={(v) => setVersion(v)}
                     />
-                </div>
-            </div>
-            <div className="flex flex-3 flex-col items-center text-nowrap font-bold">
-                <div className="text-4xl sm:text-5xl xl:text-6xl">RATING</div>
-                <div className="text-7xl sm:text-8xl xl:text-9xl">
-                    {truncate(
-                        (version === "origin"
-                            ? calculateParadiseLostRating
-                            : CHUNITHMRating.calculate)(achievement, constants),
-                        2,
-                    )}
-                </div>
-            </div>
-        </div>
+                </>
+            }
+        >
+            <RatingHeadline
+                value={truncate(calculate(achievement, constants), 2)}
+            />
+            <StepTable
+                steps={steps}
+                score={achievement}
+                valueHeader={t("games.chunithm.tools.rating.input.achievement")}
+            />
+        </ToolLayout>
     );
 }

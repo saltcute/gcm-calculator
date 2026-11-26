@@ -6,13 +6,18 @@ import MaimaiDXGameVersionSelector, {
     type GameVersions,
 } from "#/components/maimaidx/rating/MaimaiDXGameVersionSelector";
 import NumberField from "#/components/NumberField";
+import RatingHeadline from "#/components/RatingHeadline";
+import StepTable from "#/components/StepTable";
+import ToolLayout from "#/components/ToolLayout";
 import useLoadStorage from "#/hooks/useLoadStorage";
 import useStorage from "#/hooks/useStorage";
 import {
     calculateNextRatingBoost,
     calculateRating,
+    calculateRatingSteps,
+    RANK_THRESHOLDS,
 } from "#/lib/calculator/maimaidx";
-import { truncate } from "#/lib/util";
+import { getRank, truncate } from "#/lib/util";
 
 export const Route = createFileRoute("/maimaidx/rating/")({
     component: RouteComponent,
@@ -53,10 +58,17 @@ function RouteComponent() {
         version,
     );
 
+    const steps = calculateRatingSteps(constants, isAP, version).map((v) => ({
+        rank: getRank(RANK_THRESHOLDS, v.achievement),
+        threshold: v.achievement,
+        value: `${truncate(v.achievement, 4)}%`,
+        rating: `${v.rating}`,
+    }));
+
     return (
-        <div className="flex grow flex-col items-center justify-center gap-8 lg:flex-row">
-            <div className="flex grow flex-col items-center gap-4 lg:flex-row">
-                <div className="flex flex-col gap-4">
+        <ToolLayout
+            inputs={
+                <>
                     <NumberField
                         label={t(
                             "games.maimaidx.tools.rating.input.constants.title",
@@ -88,8 +100,6 @@ function RouteComponent() {
                             maximumFractionDigits: 4,
                         }}
                     ></NumberField>
-                </div>
-                <div className="flex flex-col">
                     <MaimaiDXGameVersionSelector
                         value={version}
                         onChange={(v) => setVersion(v)}
@@ -115,43 +125,36 @@ function RouteComponent() {
                             {t("games.maimaidx.tools.rating.input.isAP.title")}
                         </label>
                     </div>
-                </div>
-            </div>
-            <div className="flex flex-5 flex-col text-nowrap">
-                <div className="flex flex-col items-center font-bold">
-                    <div className="text-4xl sm:text-5xl xl:text-6xl">
-                        RATING
-                    </div>
-                    <div className="text-7xl sm:text-8xl xl:text-9xl">
-                        {truncate(
-                            calculateRating(
-                                constants,
-                                achievement,
-                                isAP,
-                                version,
-                            ),
-                            0,
-                        )}
-                    </div>
-                </div>
-                <div className="whitespace-pre-line text-center text-sm sm:text-base xl:text-xl">
-                    {!diff
-                        ? version === "circle" && !isAP
-                            ? t(
-                                  "games.maimaidx.tools.rating.output.suggestion.AP-required",
-                              )
-                            : t(
-                                  "games.maimaidx.tools.rating.output.suggestion.maxed",
-                              )
+                </>
+            }
+        >
+            <RatingHeadline
+                value={truncate(
+                    calculateRating(constants, achievement, isAP, version),
+                    0,
+                )}
+            >
+                {!diff
+                    ? version === "circle" && !isAP
+                        ? t(
+                              "games.maimaidx.tools.rating.output.suggestion.AP-required",
+                          )
                         : t(
-                              "games.maimaidx.tools.rating.output.suggestion.next-boost",
-                              {
-                                  diff: truncate(diff, 4),
-                                  boost: truncate(boost, 0),
-                              },
-                          )}
-                </div>
-            </div>
-        </div>
+                              "games.maimaidx.tools.rating.output.suggestion.maxed",
+                          )
+                    : t(
+                          "games.maimaidx.tools.rating.output.suggestion.next-boost",
+                          {
+                              diff: truncate(diff, 4),
+                              boost: truncate(boost, 0),
+                          },
+                      )}
+            </RatingHeadline>
+            <StepTable
+                steps={steps}
+                score={achievement}
+                valueHeader={t("games.maimaidx.tools.rating.input.achievement")}
+            />
+        </ToolLayout>
     );
 }

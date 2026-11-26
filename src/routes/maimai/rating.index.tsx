@@ -3,8 +3,12 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MaimaiRate } from "rg-stats";
 import NumberField from "#/components/NumberField";
+import RatingHeadline from "#/components/RatingHeadline";
+import StepTable from "#/components/StepTable";
+import ToolLayout from "#/components/ToolLayout";
 import useLoadStorage from "#/hooks/useLoadStorage";
 import useStorage from "#/hooks/useStorage";
+import { RANK_THRESHOLDS } from "#/lib/calculator/maimai";
 import { truncate } from "#/lib/util";
 
 export const Route = createFileRoute("/maimai/rating/")({
@@ -36,75 +40,95 @@ function RouteComponent() {
         "/maimai/rating",
     );
 
+    const steps = [
+        ...(maxAchievement > 100
+            ? [["MAX", maxAchievement] as const]
+            : ([] as const)),
+        ...RANK_THRESHOLDS.filter(
+            ([, threshold]) => threshold <= maxAchievement,
+        ),
+    ].map(([rank, threshold]) => ({
+        rank,
+        threshold,
+        value: `${truncate(threshold, 2)}%`,
+        rating: truncate(
+            MaimaiRate.calculate(threshold, maxAchievement, constants),
+            2,
+        ),
+    }));
+
     return (
-        <div className="flex grow flex-col items-center justify-center gap-8 lg:flex-row">
-            <div className="flex grow flex-col items-center gap-4">
-                <NumberField
-                    label={t(
-                        "games.maimaidx.tools.rating.input.constants.title",
-                    )}
-                    tooltip={t(
-                        "games.maimaidx.tools.rating.input.constants.tooltip",
-                    )}
-                    min={0}
-                    max={15}
-                    step={0.1}
-                    value={constants}
-                    onValueChange={(v) => !v || setConstants(v)}
-                    format={{
-                        minimumFractionDigits: 1,
-                        maximumFractionDigits: 1,
-                    }}
-                ></NumberField>
-                <NumberField
-                    label={t("games.maimai.tools.rating.input.achievement")}
-                    min={0}
-                    max={maxAchievement}
-                    step={0.1}
-                    value={achievement}
-                    onValueChange={(v) => !v || setAchievement(v)}
-                    format={{
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                    }}
-                ></NumberField>
-                <NumberField
-                    label={t("games.maimai.tools.rating.input.maxAchievement")}
-                    min={0}
-                    max={104}
-                    step={0.1}
-                    value={maxAchievement}
-                    onValueChange={(v) => {
-                        if (v) {
-                            if (achievement > v) {
-                                setAchievement(v);
-                            }
-                            setMaxAchievement(v);
-                        }
-                    }}
-                    format={{
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                    }}
-                ></NumberField>
-            </div>
-            <div className="flex flex-5 flex-col text-nowrap">
-                <div className="flex flex-col items-center font-bold">
-                    <div className="text-4xl sm:text-5xl xl:text-6xl">
-                        RATING
-                    </div>
-                    <div className="text-7xl sm:text-8xl xl:text-9xl">
-                        {truncate(
-                            MaimaiRate.calculate(
-                                achievement,
-                                maxAchievement,
-                                constants,
-                            ),
-                            2,
+        <ToolLayout
+            inputs={
+                <>
+                    <NumberField
+                        label={t(
+                            "games.maimaidx.tools.rating.input.constants.title",
                         )}
-                    </div>
-                </div>
-            </div>
-        </div>
+                        tooltip={t(
+                            "games.maimaidx.tools.rating.input.constants.tooltip",
+                        )}
+                        min={0}
+                        max={15}
+                        step={0.1}
+                        value={constants}
+                        onValueChange={(v) => !v || setConstants(v)}
+                        format={{
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 1,
+                        }}
+                    ></NumberField>
+                    <NumberField
+                        label={t("games.maimai.tools.rating.input.achievement")}
+                        min={0}
+                        max={maxAchievement}
+                        step={0.1}
+                        value={achievement}
+                        onValueChange={(v) => !v || setAchievement(v)}
+                        format={{
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        }}
+                    ></NumberField>
+                    <NumberField
+                        label={t(
+                            "games.maimai.tools.rating.input.maxAchievement",
+                        )}
+                        min={0}
+                        max={104}
+                        step={0.1}
+                        value={maxAchievement}
+                        onValueChange={(v) => {
+                            if (v) {
+                                if (achievement > v) {
+                                    setAchievement(v);
+                                }
+                                setMaxAchievement(v);
+                            }
+                        }}
+                        format={{
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        }}
+                    ></NumberField>
+                </>
+            }
+        >
+            <RatingHeadline
+                value={truncate(
+                    MaimaiRate.calculate(
+                        achievement,
+                        maxAchievement,
+                        constants,
+                    ),
+                    2,
+                )}
+            />
+            <StepTable
+                steps={steps}
+                score={achievement}
+                valueHeader={t("games.maimai.tools.rating.input.achievement")}
+            />
+        </ToolLayout>
     );
 }

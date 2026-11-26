@@ -7,12 +7,16 @@ import NumberField from "#/components/NumberField";
 import OngekiGameVersionSelector, {
     type GameVersions,
 } from "#/components/ongeki/rating/OngekiGameVersionSelector";
+import RatingHeadline from "#/components/RatingHeadline";
+import StepTable from "#/components/StepTable";
+import ToolLayout from "#/components/ToolLayout";
 import useLoadStorage from "#/hooks/useLoadStorage";
 import useStorage from "#/hooks/useStorage";
 import {
     COMBO_LAMPS,
     type ComboLamps,
     LAMP_MAP,
+    RANK_THRESHOLDS,
 } from "#/lib/calculator/ongeki";
 import { truncate } from "#/lib/util";
 
@@ -53,10 +57,29 @@ function RouteComponent() {
         "/ongeki/rating",
     );
 
+    const calculate = (score: number) =>
+        version === "origin"
+            ? ONGEKIRating.calculate(score, constants)
+            : ONGEKIRating.calculateRefresh(
+                  constants,
+                  score,
+                  LAMP_MAP[combo],
+                  bell,
+              );
+    const precision = version === "origin" ? 2 : 3;
+    const rating = calculate(achievement);
+
+    const steps = RANK_THRESHOLDS.map(([rank, threshold]) => ({
+        rank,
+        threshold,
+        value: threshold.toLocaleString("en-US"),
+        rating: truncate(calculate(threshold), precision),
+    }));
+
     return (
-        <div className="flex grow flex-col items-center justify-center gap-8 lg:flex-row">
-            <div className="flex grow flex-col items-center gap-4 lg:flex-row">
-                <div className="flex flex-col justify-center gap-4">
+        <ToolLayout
+            inputs={
+                <>
                     <NumberField
                         label={t(
                             "games.ongeki.tools.rating.input.constants.title",
@@ -86,8 +109,6 @@ function RouteComponent() {
                             maximumFractionDigits: 0,
                         }}
                     ></NumberField>
-                </div>
-                <div className="flex flex-7 flex-col gap-2">
                     <OngekiGameVersionSelector
                         value={version}
                         onChange={(v) => setVersion(v)}
@@ -97,9 +118,9 @@ function RouteComponent() {
                             layout
                             initial={{ scale: 0.5, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            className="flex justify-between gap-2"
+                            className="grid grid-cols-2 gap-2"
                         >
-                            <fieldset className="fieldset flex-1">
+                            <fieldset className="fieldset text-sm">
                                 <legend className="fieldset-legend">
                                     {t(
                                         "games.ongeki.tools.rating.input.stars.title",
@@ -123,7 +144,7 @@ function RouteComponent() {
                                     )}
                                 </select>
                             </fieldset>
-                            <fieldset className="fieldset flex-1">
+                            <fieldset className="fieldset text-sm">
                                 <legend className="fieldset-legend">
                                     {t(
                                         "games.ongeki.tools.rating.input.lamps.title",
@@ -144,94 +165,61 @@ function RouteComponent() {
                                         </option>
                                     ))}
                                 </select>
-                                <label className="flex w-fit cursor-pointer items-center gap-2 py-2 text-sm">
-                                    <input
-                                        type="checkbox"
-                                        className="checkbox checkbox-primary checkbox-sm"
-                                        checked={bell}
-                                        onChange={(e) =>
-                                            setBell(e.target.checked)
-                                        }
-                                    />
-                                    {t(
-                                        "games.ongeki.tools.rating.input.bell.title",
-                                    )}
-                                </label>
                             </fieldset>
+                            <label className="col-span-2 flex w-fit cursor-pointer items-center gap-2 py-2 text-sm">
+                                <input
+                                    type="checkbox"
+                                    className="checkbox checkbox-primary checkbox-sm"
+                                    checked={bell}
+                                    onChange={(e) => setBell(e.target.checked)}
+                                />
+                                {t(
+                                    "games.ongeki.tools.rating.input.bell.title",
+                                )}
+                            </label>
                         </motion.div>
                     )}
+                </>
+            }
+        >
+            {version === "origin" ? (
+                <RatingHeadline value={truncate(rating, 2)} />
+            ) : (
+                <div className="grid grid-cols-2 gap-4">
+                    <RatingHeadline
+                        size="medium"
+                        label={
+                            <ruby>
+                                RATING <rp>(</rp>
+                                <rt>Score</rt>
+                                <rp>)</rp>
+                            </ruby>
+                        }
+                        value={truncate(rating, 3)}
+                    >
+                        ×1.2 = {truncate(rating * 1.2, 3)}
+                    </RatingHeadline>
+                    <RatingHeadline
+                        size="medium"
+                        label={
+                            <ruby>
+                                RATING <rp>(</rp>
+                                <rt>Star</rt>
+                                <rp>)</rp>
+                            </ruby>
+                        }
+                        value={`+${truncate(
+                            ONGEKIRating.calculatePlatinum(constants, stars),
+                            3,
+                        )}`}
+                    />
                 </div>
-            </div>
-            <div className="flex flex-4 flex-col text-nowrap">
-                {version === "origin" ? (
-                    <div className="flex flex-col items-center font-bold">
-                        <div className="text-4xl sm:text-5xl xl:text-6xl">
-                            RATING
-                        </div>
-                        <div className="text-7xl sm:text-8xl xl:text-9xl">
-                            {truncate(
-                                ONGEKIRating.calculate(achievement, constants),
-                                2,
-                            )}
-                        </div>
-                    </div>
-                ) : (
-                    <div className="flex flex-col items-center text-center font-bold">
-                        <div className="flex flex-col">
-                            <div className="text-2xl sm:text-3xl xl:text-4xl">
-                                <ruby>
-                                    RATING <rp>(</rp>
-                                    <rt>Score</rt>
-                                    <rp>)</rp>
-                                </ruby>
-                            </div>
-                            <div className="text-5xl sm:text-6xl xl:text-7xl">
-                                {truncate(
-                                    ONGEKIRating.calculateRefresh(
-                                        constants,
-                                        achievement,
-                                        LAMP_MAP[combo],
-                                        bell,
-                                    ),
-                                    3,
-                                )}
-                                <span className="text-2xl text-base-content/40 sm:text-3xl xl:text-4xl">
-                                    (
-                                    {truncate(
-                                        ONGEKIRating.calculateRefresh(
-                                            constants,
-                                            achievement,
-                                            LAMP_MAP[combo],
-                                            bell,
-                                        ) * 1.2,
-                                        3,
-                                    )}
-                                    )
-                                </span>
-                            </div>
-                        </div>
-                        <div className="flex flex-col">
-                            <div className="text-2xl sm:text-3xl xl:text-4xl">
-                                <ruby>
-                                    RATING <rp>(</rp>
-                                    <rt>Star</rt>
-                                    <rp>)</rp>
-                                </ruby>
-                            </div>
-                            <div className="text-5xl sm:text-6xl xl:text-7xl">
-                                +
-                                {truncate(
-                                    ONGEKIRating.calculatePlatinum(
-                                        constants,
-                                        stars,
-                                    ),
-                                    3,
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
+            )}
+            <StepTable
+                steps={steps}
+                score={achievement}
+                valueHeader={t("games.ongeki.tools.rating.input.achievement")}
+            />
+        </ToolLayout>
     );
 }

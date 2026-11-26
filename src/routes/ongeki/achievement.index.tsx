@@ -5,5 +5,9 @@ export const Route = createFileRoute("/ongeki/achievement/")({
 });
 
 function RouteComponent() {
-    return <div className="font-bold text-4xl">(Hopefully) Coming soon!</div>;
+    return (
+        <div className="text-center font-bold text-4xl">
+            (Hopefully) Coming soon!
+        </div>
+    );
 }
