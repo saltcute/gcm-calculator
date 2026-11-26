@@ -62,3 +62,14 @@ export function getGameByPathname(pathname: string) {
         return "maimaidx";
     }
 }
+
+/**
+ * Find the rank of a value from a list of `[rank, threshold]` pairs sorted in
+ * descending order of threshold.
+ */
+export function getRank(
+    thresholds: ReadonlyArray<readonly [string, number]>,
+    value: number,
+): string | undefined {
+    return thresholds.find(([, threshold]) => value >= threshold)?.[0];
+}

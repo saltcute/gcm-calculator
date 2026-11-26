@@ -1,5 +1,22 @@
 import { truncateNumber } from "../util";
 
+export const RANK_THRESHOLDS = [
+    ["SSS+", 1009000],
+    ["SSS", 1007500],
+    ["SS+", 1005000],
+    ["SS", 1000000],
+    ["S+", 990000],
+    ["S", 975000],
+    ["AAA", 950000],
+    ["AA", 925000],
+    ["A", 900000],
+    ["BBB", 800000],
+    ["BB", 700000],
+    ["B", 600000],
+    ["C", 500000],
+    ["D", 0],
+] as const;
+
 /**
  * Calculate the rating of a score.
  * @param internalLevel Internal level of the chart.

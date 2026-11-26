@@ -26,6 +26,23 @@ export const RATING_CONSTANTS = [
     [10, 1.6],
     [0, 0],
 ];
+export const RANK_THRESHOLDS = [
+    ["SSS+", 100.5],
+    ["SSS", 100],
+    ["SS+", 99.5],
+    ["SS", 99],
+    ["S+", 98],
+    ["S", 97],
+    ["AAA", 94],
+    ["AA", 90],
+    ["A", 80],
+    ["BBB", 75],
+    ["BB", 70],
+    ["B", 60],
+    ["C", 50],
+    ["D", 0],
+] as const;
+
 const RATING_COEFFICIENT_TIERS: ReadonlyArray<readonly [number, number]> =
     RATING_CONSTANTS.map(
         ([percent, coefficient]) =>
@@ -195,4 +212,53 @@ export function calculateNextRatingBoost(
         diff: truncateNumber(bestTarget - achievement, ACH_PRECISION),
         boost: bestRating - currentRating,
     };
+}
+
+export interface RatingStep {
+    achievement: number;
+    rating: number;
+}
+
+/**
+ * List every achievement rate at which the rating of a chart goes up,
+ * i.e. the minimum achievement for each reachable rating value.
+ *
+ * @returns Steps in descending order of achievement.
+ */
+export function calculateRatingSteps(
+    internalLevel: number,
+    isAP: boolean,
+    version: "dx" | "circle",
+): RatingStep[] {
+    const iclInt = Math.round(internalLevel * 10);
+    const bonus = version === "circle" && isAP ? 1 : 0;
+
+    const points: [score: number, rating: number][] = [];
+    for (let i = 0; i < RATING_COEFFICIENT_TIERS.length; i++) {
+        const [tierLow, coeff] = RATING_COEFFICIENT_TIERS[i];
+        const tierHigh =
+            i === 0 ? MAX_SCORE_INT : RATING_COEFFICIENT_TIERS[i - 1][0] - 1;
+        const k = coeff * iclInt;
+        if (k === 0) {
+            points.push([tierLow, 0]);
+            continue;
+        }
+        const ratingLow = Math.floor((k * tierLow) / 1e8);
+        const ratingHigh = Math.floor((k * tierHigh) / 1e8);
+        for (let r = ratingLow; r <= ratingHigh; r++) {
+            points.push([Math.max(tierLow, Math.ceil((r * 1e8) / k)), r]);
+        }
+    }
+
+    points.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+
+    const steps: RatingStep[] = [];
+    let last = -1;
+    for (const [score, rating] of points) {
+        if (rating > last) {
+            steps.push({ achievement: score / 10000, rating: rating + bonus });
+            last = rating;
+        }
+    }
+    return steps.reverse();
 }
