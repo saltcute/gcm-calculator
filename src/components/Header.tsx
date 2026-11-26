@@ -1,6 +1,7 @@
 import { useLocation } from "@tanstack/react-router";
 import GameSelector from "./GameSelector";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeSwitcher from "./ThemeSwitcher";
 
 export default function Header() {
     const location = useLocation();
@@ -17,6 +18,7 @@ export default function Header() {
             <div className="flex flex-1">
                 <div className="flex gap-1 rounded-box border border-base-300 bg-base-100/85 p-1 backdrop-blur-sm">
                     <LanguageSwitcher />
+                    <ThemeSwitcher />
                 </div>
             </div>
         </header>

@@ -9,6 +9,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useTranslation } from "react-i18next";
 import Footer from "#/components/Footer";
 import Header from "#/components/Header";
+import ThemeSwitcher from "#/components/ThemeSwitcher";
 import i18n, { getInitialLocale } from "#/i18n";
 import appCss from "../styles.css?url";
 
@@ -69,6 +70,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     return (
         <html lang={lang} suppressHydrationWarning>
             <head>
+                <script
+                    // biome-ignore lint/security/noDangerouslySetInnerHtml: static theme init script
+                    dangerouslySetInnerHTML={{
+                        __html: ThemeSwitcher.initScript,
+                    }}
+                />
                 <HeadContent />
             </head>
             <body

@@ -1,6 +1,14 @@
 {
     "generic": {
-        "title": "GekiChuMai Calculator"
+        "title": "GekiChuMai Calculator",
+        "theme": {
+            "title": "Theme",
+            "list": {
+                "system": "System",
+                "silk": "Light",
+                "dim": "Dark"
+            }
+        }
     },
     "languages": {
         "en": "English",

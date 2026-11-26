@@ -1,6 +1,14 @@
 {
     "generic": {
-        "title": "ゲキチュマイ　計算機"
+        "title": "ゲキチュマイ　計算機",
+        "theme": {
+            "title": "テーマ",
+            "list": {
+                "system": "システム",
+                "silk": "ライト",
+                "dim": "ダーク"
+            }
+        }
     },
     "games": {
         "maimaidx": {
