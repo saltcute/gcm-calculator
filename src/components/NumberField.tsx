@@ -1,22 +1,6 @@
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
-import FormControl from "@mui/material/FormControl";
-import FormHelperText from "@mui/material/FormHelperText";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
-import InputLabel from "@mui/material/InputLabel";
-import OutlinedInput from "@mui/material/OutlinedInput";
-import Tooltip from "@mui/material/Tooltip";
+import clsx from "clsx";
 import { useId } from "react";
-
-/**
- * This component is a placeholder for FormControl to correctly set the shrink label state on SSR.
- */
-function SSRInitialFilled(_: BaseNumberField.Root.Props) {
-    return null;
-}
-SSRInitialFilled.muiName = "Input";
 
 export default function NumberField({
     id: idProp,
@@ -38,107 +22,48 @@ export default function NumberField({
         id = idProp;
     }
     return (
-        <BaseNumberField.Root
-            {...other}
-            render={(props, state) => (
-                <FormControl
-                    size={size}
-                    ref={props.ref}
-                    disabled={state.disabled}
-                    required={state.required}
-                    error={error}
-                    variant="outlined"
+        <BaseNumberField.Root {...other} className="fieldset">
+            <label htmlFor={id} className="fieldset-legend">
+                {label}
+            </label>
+            <div
+                className={clsx(tooltip && "tooltip tooltip-top")}
+                data-tip={tooltip}
+            >
+                <BaseNumberField.Group
+                    className={clsx(
+                        "input overflow-hidden pr-0",
+                        size === "small" && "input-sm",
+                        error && "input-error",
+                    )}
                 >
-                    {props.children}
-                </FormControl>
-            )}
-        >
-            <SSRInitialFilled {...other} />
-            <InputLabel htmlFor={id}>{label}</InputLabel>
-            <BaseNumberField.Input
-                id={id}
-                render={(props, state) => (
-                    <Tooltip
-                        describeChild
-                        arrow
-                        placement="top"
-                        title={tooltip}
-                    >
-                        <OutlinedInput
-                            aria-describedby={`${id}-helper-text`}
-                            label={label}
-                            inputRef={props.ref}
-                            value={state.inputValue}
-                            onBlur={props.onBlur}
-                            onChange={props.onChange}
-                            onKeyUp={props.onKeyUp}
-                            onKeyDown={props.onKeyDown}
-                            onFocus={props.onFocus}
-                            slotProps={{
-                                input: props,
-                            }}
-                            endAdornment={
-                                <InputAdornment
-                                    position="end"
-                                    sx={{
-                                        flexDirection: "column",
-                                        maxHeight: "unset",
-                                        alignSelf: "stretch",
-                                        borderLeft: "1px solid",
-                                        borderColor: "divider",
-                                        ml: 0,
-                                        "& button": {
-                                            py: 0,
-                                            flex: 1,
-                                            borderRadius: 0.5,
-                                        },
-                                    }}
-                                >
-                                    <BaseNumberField.Increment
-                                        render={
-                                            <IconButton
-                                                size={size}
-                                                aria-label="Increase"
-                                            />
-                                        }
-                                    >
-                                        <KeyboardArrowUpIcon
-                                            fontSize={size}
-                                            sx={{
-                                                transform: "translateY(2px)",
-                                            }}
-                                        />
-                                    </BaseNumberField.Increment>
-
-                                    <BaseNumberField.Decrement
-                                        render={
-                                            <IconButton
-                                                size={size}
-                                                aria-label="Decrease"
-                                            />
-                                        }
-                                    >
-                                        <KeyboardArrowDownIcon
-                                            fontSize={size}
-                                            sx={{
-                                                transform: "translateY(-2px)",
-                                            }}
-                                        />
-                                    </BaseNumberField.Decrement>
-                                </InputAdornment>
-                            }
-                            sx={{ pr: 0 }}
-                        />
-                    </Tooltip>
-                )}
-            />
+                    <BaseNumberField.Input
+                        id={id}
+                        aria-describedby={helper && `${id}-helper-text`}
+                    />
+                    <div className="flex flex-col self-stretch border-base-300 border-l">
+                        <BaseNumberField.Increment
+                            aria-label="Increase"
+                            className="btn btn-ghost btn-xs h-auto min-h-0 flex-1 rounded-none px-2"
+                        >
+                            <span className="icon-[tabler--chevron-up] size-4" />
+                        </BaseNumberField.Increment>
+                        <BaseNumberField.Decrement
+                            aria-label="Decrease"
+                            className="btn btn-ghost btn-xs h-auto min-h-0 flex-1 rounded-none px-2"
+                        >
+                            <span className="icon-[tabler--chevron-down] size-4" />
+                        </BaseNumberField.Decrement>
+                    </div>
+                </BaseNumberField.Group>
+            </div>
             {!helper || (
-                <FormHelperText
+                <p
                     id={`${id}-helper-text`}
-                    sx={{ ml: 0, "&:empty": { mt: 0 } }}
+                    className={clsx("label", error && "text-error")}
                 >
                     {helper}
-                </FormHelperText>
+                </p>
             )}
         </BaseNumberField.Root>
     );

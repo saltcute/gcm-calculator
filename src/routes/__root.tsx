@@ -1,4 +1,3 @@
-import { ThemeProvider } from "@mui/material/styles";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import {
     createRootRoute,
@@ -8,21 +7,9 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useTranslation } from "react-i18next";
-import i18n, { getInitialLocale } from "#/i18n";
-
-import "@fontsource-variable/comfortaa/wght.css";
-import "@fontsource-variable/geologica/wght.css";
-import "@fontsource-variable/noto-sans-sc/wght.css";
-import "@fontsource-variable/noto-sans-tc/wght.css";
-import "@fontsource/m-plus-rounded-1c/400.css";
-import "@fontsource/maple-mono/400.css";
-import "@fontsource/huninn/400.css";
-import "@fontsource/biz-udpgothic/700.css";
-
 import Footer from "#/components/Footer";
-import GameSelector from "#/components/GameSelector";
 import Header from "#/components/Header";
-import { muiThemeByGame } from "#/constants/muiThemeByGame";
+import i18n, { getInitialLocale } from "#/i18n";
 import appCss from "../styles.css?url";
 
 import "#/lib/injectThrowIf";
@@ -84,7 +71,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
             <head>
                 <HeadContent />
             </head>
-            <body className="min-h-screen max-w-none" suppressHydrationWarning>
+            <body
+                className="min-h-screen max-w-none font-sans text-base-content"
+                suppressHydrationWarning
+            >
                 {!!bgPath && (
                     <img
                         src={bgPath}
@@ -92,23 +82,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                         className="pointer-events-none fixed inset-0 -z-10 h-full w-full scale-102 select-none object-cover blur-sm"
                     />
                 )}
-                <ThemeProvider
-                    theme={
-                        muiThemeByGame[
-                            GameSelector.filterValidGame(
-                                location.pathname.split("/")[1],
-                            )
-                        ]
-                    }
-                >
-                    <div className="flex min-h-screen w-full flex-col justify-around gap-2">
-                        <Header />
-                        <div className="wrap-anywhere flex w-full grow flex-col gap-4 font-sans antialiased">
-                            {children}
-                        </div>
-                        <Footer />
+                <div className="flex min-h-screen w-full flex-col justify-around gap-2">
+                    <Header />
+                    <div className="wrap-anywhere flex w-full grow flex-col gap-4 antialiased">
+                        {children}
                     </div>
-                </ThemeProvider>
+                    <Footer />
+                </div>
                 <TanStackDevtools
                     config={{
                         position: "bottom-right",

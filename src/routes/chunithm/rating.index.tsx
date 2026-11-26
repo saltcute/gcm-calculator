@@ -84,7 +84,7 @@ function RouteComponent() {
                     />
                 </div>
             </div>
-            <div className="font-(family-name:--locale-based-font-sans-block-family) flex flex-3 flex-col items-center text-nowrap">
+            <div className="flex flex-3 flex-col items-center text-nowrap font-bold">
                 <div className="text-4xl sm:text-5xl xl:text-6xl">RATING</div>
                 <div className="text-7xl sm:text-8xl xl:text-9xl">
                     {truncate(

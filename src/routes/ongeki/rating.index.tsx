@@ -1,9 +1,3 @@
-import Checkbox from "@mui/material/Checkbox";
-import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import InputLabel from "@mui/material/InputLabel";
-import MenuItem from "@mui/material/MenuItem";
-import Select from "@mui/material/Select";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -47,7 +41,7 @@ function RouteComponent() {
     const [constants, setConstants] = useState(stored.constants || 14.2);
     const [stars, setStars] = useState(stored.stars || 0);
     const [bell, setBell] = useState(stored.bell || false);
-    const [combo, setCombo] = useState(stored.combo || "none");
+    const [combo, setCombo] = useState<ComboLamps>(stored.combo || "none");
 
     useStorage(
         "input-values",
@@ -105,73 +99,72 @@ function RouteComponent() {
                             animate={{ scale: 1, opacity: 1 }}
                             className="flex justify-between gap-2"
                         >
-                            <FormControl className="flex-1">
-                                <InputLabel id="ongeki-stars-select-label">
+                            <fieldset className="fieldset flex-1">
+                                <legend className="fieldset-legend">
                                     {t(
                                         "games.ongeki.tools.rating.input.stars.title",
                                     )}
-                                </InputLabel>
-                                <Select
-                                    labelId="ongeki-stars-select-label"
+                                </legend>
+                                <select
+                                    className="select"
                                     value={stars}
-                                    label={t(
-                                        "games.ongeki.tools.rating.input.stars.title",
-                                    )}
-                                    onChange={(e) => setStars(e.target.value)}
+                                    onChange={(e) =>
+                                        setStars(Number(e.target.value))
+                                    }
                                 >
                                     {Array.from(new Array(7).keys()).map(
                                         (v) => (
-                                            <MenuItem key={v} value={v}>
+                                            <option key={v} value={v}>
                                                 {t(
                                                     `games.ongeki.tools.rating.input.stars.values.${v}`,
                                                 )}
-                                            </MenuItem>
+                                            </option>
                                         ),
                                     )}
-                                </Select>
-                            </FormControl>
-                            <FormControl className="flex-1">
-                                <InputLabel id="ongeki-lamp-select-label">
+                                </select>
+                            </fieldset>
+                            <fieldset className="fieldset flex-1">
+                                <legend className="fieldset-legend">
                                     {t(
                                         "games.ongeki.tools.rating.input.lamps.title",
                                     )}
-                                </InputLabel>
-                                <Select
-                                    labelId="ongeki-lamp-select-label"
+                                </legend>
+                                <select
+                                    className="select"
                                     value={combo}
-                                    label={t(
-                                        "games.ongeki.tools.rating.input.lamps.title",
-                                    )}
-                                    onChange={(e) => setCombo(e.target.value)}
+                                    onChange={(e) =>
+                                        setCombo(e.target.value as ComboLamps)
+                                    }
                                 >
                                     {COMBO_LAMPS.map((v) => (
-                                        <MenuItem key={v} value={v}>
+                                        <option key={v} value={v}>
                                             {t(
                                                 `games.ongeki.tools.rating.input.lamps.values.${v}`,
                                             )}
-                                        </MenuItem>
+                                        </option>
                                     ))}
-                                </Select>
-                                <FormControlLabel
-                                    control={
-                                        <Checkbox
-                                            onChange={(e) =>
-                                                setBell(e.target.checked)
-                                            }
-                                        />
-                                    }
-                                    label={t(
+                                </select>
+                                <label className="flex w-fit cursor-pointer items-center gap-2 py-2 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        className="checkbox checkbox-primary checkbox-sm"
+                                        checked={bell}
+                                        onChange={(e) =>
+                                            setBell(e.target.checked)
+                                        }
+                                    />
+                                    {t(
                                         "games.ongeki.tools.rating.input.bell.title",
                                     )}
-                                />
-                            </FormControl>
+                                </label>
+                            </fieldset>
                         </motion.div>
                     )}
                 </div>
             </div>
             <div className="flex flex-4 flex-col text-nowrap">
                 {version === "origin" ? (
-                    <div className="font-(family-name:--locale-based-font-sans-block-family) flex flex-col items-center">
+                    <div className="flex flex-col items-center font-bold">
                         <div className="text-4xl sm:text-5xl xl:text-6xl">
                             RATING
                         </div>
@@ -183,7 +176,7 @@ function RouteComponent() {
                         </div>
                     </div>
                 ) : (
-                    <div className="font-(family-name:--locale-based-font-sans-block-family) flex flex-col items-center text-center">
+                    <div className="flex flex-col items-center text-center font-bold">
                         <div className="flex flex-col">
                             <div className="text-2xl sm:text-3xl xl:text-4xl">
                                 <ruby>
@@ -202,7 +195,7 @@ function RouteComponent() {
                                     ),
                                     3,
                                 )}
-                                <span className="text-2xl text-black/20 sm:text-3xl xl:text-4xl">
+                                <span className="text-2xl text-base-content/40 sm:text-3xl xl:text-4xl">
                                     (
                                     {truncate(
                                         ONGEKIRating.calculateRefresh(

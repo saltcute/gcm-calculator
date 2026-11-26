@@ -1,11 +1,6 @@
-import Box from "@mui/material/Box";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
-import { createLink, useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useTranslation } from "react-i18next";
-
-const LinkTab = createLink(Tab);
 
 export default function GameSelector({
     current,
@@ -18,27 +13,29 @@ export default function GameSelector({
     const location = useLocation();
 
     return (
-        <Box
-            className={clsx(
-                className,
-                "flex w-fit justify-center overflow-hidden rounded-full bg-white/75 pr-5 pl-5 backdrop-blur-sm",
-            )}
-        >
-            <Tabs variant="scrollable" scrollButtons="auto" value={current}>
+        <div className={clsx(className, "flex w-fit justify-center")}>
+            <div
+                role="tablist"
+                className="tabs tabs-box flex-nowrap overflow-x-auto border border-base-300 bg-base-100/85 backdrop-blur-sm"
+            >
                 {GameSelector.GAME_LIST.map((v) => (
-                    <LinkTab
+                    <Link
                         key={v}
-                        value={v}
-                        className="font-(family-name:--locale-based-font-sans-block-family) select-none font-semibold text-base"
+                        role="tab"
+                        aria-selected={v === current}
+                        className={clsx(
+                            "tab select-none text-nowrap font-semibold text-base",
+                            v === current && "tab-active",
+                        )}
                         to={location.pathname.replace(current, `${v}`)}
-                        label={t(`games.${v}.title`)}
                         preload="intent"
-                        sx={{ textTransform: "none" }}
                         viewTransition
-                    />
+                    >
+                        {t(`games.${v}.title`)}
+                    </Link>
                 ))}
-            </Tabs>
-        </Box>
+            </div>
+        </div>
     );
 }
 

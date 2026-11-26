@@ -89,7 +89,7 @@ function RouteComponent() {
                 ></NumberField>
             </div>
             <div className="flex flex-5 flex-col text-nowrap">
-                <div className="font-(family-name:--locale-based-font-sans-block-family) flex flex-col items-center">
+                <div className="flex flex-col items-center font-bold">
                     <div className="text-4xl sm:text-5xl xl:text-6xl">
                         RATING
                     </div>

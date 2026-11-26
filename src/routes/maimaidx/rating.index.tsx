@@ -1,7 +1,5 @@
-import Checkbox from "@mui/material/Checkbox";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import Tooltip from "@mui/material/Tooltip";
 import { createFileRoute } from "@tanstack/react-router";
+import clsx from "clsx";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import MaimaiDXGameVersionSelector, {
@@ -96,31 +94,31 @@ function RouteComponent() {
                         value={version}
                         onChange={(v) => setVersion(v)}
                     />
-                    <Tooltip
-                        describeChild
-                        arrow
-                        title={
-                            version === "circle" &&
-                            t("games.maimaidx.tools.rating.input.isAP.tooltip")
+                    <div
+                        className={clsx(version === "circle" && "tooltip")}
+                        data-tip={
+                            version === "circle"
+                                ? t(
+                                      "games.maimaidx.tools.rating.input.isAP.tooltip",
+                                  )
+                                : undefined
                         }
                     >
-                        <FormControlLabel
-                            control={
-                                <Checkbox
-                                    checked={isAP}
-                                    disabled={version !== "circle"}
-                                    onChange={(e) => setIsAP(e.target.checked)}
-                                />
-                            }
-                            label={t(
-                                "games.maimaidx.tools.rating.input.isAP.title",
-                            )}
-                        />
-                    </Tooltip>
+                        <label className="flex w-fit cursor-pointer items-center gap-2 py-2 text-sm has-disabled:cursor-not-allowed has-disabled:opacity-50">
+                            <input
+                                type="checkbox"
+                                className="checkbox checkbox-primary checkbox-sm"
+                                checked={isAP}
+                                disabled={version !== "circle"}
+                                onChange={(e) => setIsAP(e.target.checked)}
+                            />
+                            {t("games.maimaidx.tools.rating.input.isAP.title")}
+                        </label>
+                    </div>
                 </div>
             </div>
             <div className="flex flex-5 flex-col text-nowrap">
-                <div className="font-(family-name:--locale-based-font-sans-block-family) flex flex-col items-center">
+                <div className="flex flex-col items-center font-bold">
                     <div className="text-4xl sm:text-5xl xl:text-6xl">
                         RATING
                     </div>

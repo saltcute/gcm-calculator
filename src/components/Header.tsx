@@ -14,7 +14,11 @@ export default function Header() {
                 )}
                 className="flex-4"
             />
-            <LanguageSwitcher className="flex-1" />
+            <div className="flex flex-1">
+                <div className="flex gap-1 rounded-box border border-base-300 bg-base-100/85 p-1 backdrop-blur-sm">
+                    <LanguageSwitcher />
+                </div>
+            </div>
         </header>
     );
 }

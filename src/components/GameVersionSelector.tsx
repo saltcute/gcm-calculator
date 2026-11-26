@@ -1,8 +1,3 @@
-import FormControl from "@mui/material/FormControl";
-import FormControlLabel from "@mui/material/FormControlLabel";
-import FormLabel from "@mui/material/FormLabel";
-import Radio from "@mui/material/Radio";
-import RadioGroup from "@mui/material/RadioGroup";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -21,27 +16,26 @@ export default function GameVersionSelector<T extends string>({
     const { t } = useTranslation();
 
     return (
-        <FormControl>
-            <FormLabel id={`${id}-label`}>
+        <fieldset className="fieldset">
+            <legend className="fieldset-legend">
                 {t("games.chunithm.tools.rating.input.version.title")}
-            </FormLabel>
-            <RadioGroup
-                aria-labelledby={`${id}-label`}
-                value={value}
-                onChange={(e) => onChange(e.target.value as unknown as T)}
-                name="radio-buttons-group"
-            >
-                {versions.map((v) => (
-                    <FormControlLabel
-                        key={v}
+            </legend>
+            {versions.map((v) => (
+                <label
+                    key={v}
+                    className="flex cursor-pointer items-center gap-2 text-sm"
+                >
+                    <input
+                        type="radio"
+                        name={`${id}-version`}
+                        className="radio radio-primary radio-sm"
                         value={v}
-                        control={<Radio />}
-                        label={t(
-                            `games.${game}.tools.rating.input.version.list.${v}`,
-                        )}
+                        checked={value === v}
+                        onChange={() => onChange(v)}
                     />
-                ))}
-            </RadioGroup>
-        </FormControl>
+                    {t(`games.${game}.tools.rating.input.version.list.${v}`)}
+                </label>
+            ))}
+        </fieldset>
     );
 }
