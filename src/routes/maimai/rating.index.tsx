@@ -22,11 +22,11 @@ function RouteComponent() {
         achievement: number;
         maxAchievement: number;
         constants: number;
-    }>("input-values", "/maimaidx/rating");
+    }>("input-values", "/maimai/rating");
 
     const [achievement, setAchievement] = useState(stored.achievement || 100);
     const [maxAchievement, setMaxAchievement] = useState(
-        stored.achievement || 100,
+        stored.maxAchievement || 100,
     );
     const [constants, setConstants] = useState(stored.constants || 13.9);
 
